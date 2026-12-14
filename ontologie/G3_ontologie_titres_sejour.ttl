@@ -1,0 +1,583 @@
+@prefix : <http://ece.fr/krr/g3/titres-sejour.owl#> .
+@prefix ts: <http://ece.fr/krr/g3/titres-sejour.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://ece.fr/krr/g3/titres-sejour.owl> .
+
+<http://ece.fr/krr/g3/titres-sejour.owl> rdf:type owl:Ontology ;
+                                          rdfs:comment "KRR — Groupe G3 (ATTAL Nour, FILALI Ahmed, MANIE Ayoub, ZOUAGHI Montassar). Ontologie de l'instruction des renouvellements de titre de séjour « étudiant »."@fr .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#aNationalite
+ts:aNationalite rdf:type owl:ObjectProperty ;
+                rdfs:domain ts:Demandeur ;
+                rdfs:range ts:Nationalite ;
+                rdfs:comment "Relie un demandeur à sa nationalité."@fr ;
+                rdfs:label "a pour nationalité"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#contientPiece
+ts:contientPiece rdf:type owl:ObjectProperty ;
+                 rdfs:domain ts:Dossier ;
+                 rdfs:range ts:PieceJustificative ;
+                 rdfs:comment "Relie un dossier à une pièce justificative."@fr ;
+                 rdfs:label "contient la pièce"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#deposePar
+ts:deposePar rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain ts:Dossier ;
+             rdfs:range ts:Demandeur ;
+             rdfs:comment "Relie un dossier à son demandeur (fonctionnelle)."@fr ;
+             rdfs:label "déposé par"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#estInscritDans
+ts:estInscritDans rdf:type owl:ObjectProperty ;
+                  rdfs:domain ts:Demandeur ;
+                  rdfs:range ts:EtablissementEnseignementSuperieur ;
+                  rdfs:comment "Relie un demandeur à son établissement."@fr ;
+                  rdfs:label "est inscrit dans"@fr .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#ressourcesMensuelles
+ts:ressourcesMensuelles rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain ts:Demandeur ;
+                        rdfs:range xsd:decimal ;
+                        rdfs:comment "Montant en euros par mois."@fr ;
+                        rdfs:label "ressources mensuelles"@fr .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#AttestationInscription
+ts:AttestationInscription rdf:type owl:Class ;
+                          rdfs:subClassOf ts:PieceJustificative ;
+                          rdfs:comment "Inscription dans un établissement d'enseignement supérieur."@fr ;
+                          rdfs:label "Attestation d'inscription"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#Demandeur
+ts:Demandeur rdf:type owl:Class ;
+             rdfs:subClassOf ts:Personne ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty ts:aNationalite ;
+                               owl:someValuesFrom ts:Nationalite
+                             ] ;
+             rdfs:comment "Étudiant étranger qui demande le renouvellement de son titre de séjour. Contrainte : Demandeur ⊑ ∃aNationalite.Nationalite."@fr ;
+             rdfs:label "Demandeur"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DemandeurEligible
+ts:DemandeurEligible rdf:type owl:Class ;
+                     owl:equivalentClass [ owl:intersectionOf ( ts:Demandeur
+                                                                [ rdf:type owl:Restriction ;
+                                                                  owl:onProperty ts:estInscritDans ;
+                                                                  owl:someValuesFrom ts:EtablissementEnseignementSuperieur
+                                                                ]
+                                                                [ rdf:type owl:Restriction ;
+                                                                  owl:onProperty ts:ressourcesMensuelles ;
+                                                                  owl:someValuesFrom [ rdf:type rdfs:Datatype ;
+                                                                                       owl:onDatatype xsd:decimal ;
+                                                                                       owl:withRestrictions ( [ xsd:minInclusive 615.0
+                                                                                                              ]
+                                                                                                            )
+                                                                                     ]
+                                                                ]
+                                                              ) ;
+                                           rdf:type owl:Class
+                                         ] ;
+                     rdfs:subClassOf ts:Demandeur ;
+                     rdfs:comment "≡ Demandeur ⊓ ∃estInscritDans.Etablissement ⊓ ∃ressourcesMensuelles.[≥ 615]"@fr ;
+                     rdfs:label "Demandeur éligible"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DemandeurRegimeGeneral
+ts:DemandeurRegimeGeneral rdf:type owl:Class ;
+                          owl:equivalentClass [ owl:intersectionOf ( ts:Demandeur
+                                                                     [ rdf:type owl:Restriction ;
+                                                                       owl:onProperty ts:aNationalite ;
+                                                                       owl:someValuesFrom ts:NationaliteDroitCommun
+                                                                     ]
+                                                                   ) ;
+                                                rdf:type owl:Class
+                                              ] ;
+                          rdfs:subClassOf ts:Demandeur ;
+                          rdfs:comment "≡ Demandeur ⊓ ∃aNationalite.NationaliteDroitCommun"@fr ;
+                          rdfs:label "Demandeur au régime général"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DemandeurRegimeParticulier
+ts:DemandeurRegimeParticulier rdf:type owl:Class ;
+                              owl:equivalentClass [ owl:intersectionOf ( ts:Demandeur
+                                                                         [ rdf:type owl:Restriction ;
+                                                                           owl:onProperty ts:aNationalite ;
+                                                                           owl:someValuesFrom ts:NationaliteAccordBilateral
+                                                                         ]
+                                                                       ) ;
+                                                    rdf:type owl:Class
+                                                  ] ;
+                              rdfs:subClassOf ts:Demandeur ;
+                              rdfs:comment "≡ Demandeur ⊓ ∃aNationalite.NationaliteAccordBilateral"@fr ;
+                              rdfs:label "Demandeur au régime particulier"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#Dossier
+ts:Dossier rdf:type owl:Class ;
+           rdfs:subClassOf owl:Thing ,
+                           [ rdf:type owl:Restriction ;
+                             owl:onProperty ts:contientPiece ;
+                             owl:someValuesFrom ts:PieceJustificative
+                           ] ,
+                           [ rdf:type owl:Restriction ;
+                             owl:onProperty ts:deposePar ;
+                             owl:someValuesFrom ts:Demandeur
+                           ] ;
+           rdfs:comment "Demande de renouvellement déposée en préfecture. Contraintes : Dossier ⊑ ∃deposePar.Demandeur ; Dossier ⊑ ∃contientPiece.PieceJustificative."@fr ;
+           rdfs:label "Dossier"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DossierAExaminer
+ts:DossierAExaminer rdf:type owl:Class ;
+                    owl:equivalentClass [ owl:intersectionOf ( ts:Dossier
+                                                               [ rdf:type owl:Restriction ;
+                                                                 owl:onProperty ts:deposePar ;
+                                                                 owl:someValuesFrom ts:DemandeurRegimeParticulier
+                                                               ]
+                                                             ) ;
+                                          rdf:type owl:Class
+                                        ] ;
+                    rdfs:subClassOf ts:Dossier ;
+                    rdfs:comment "≡ Dossier ⊓ ∃deposePar.DemandeurRegimeParticulier"@fr ;
+                    rdfs:label "Dossier à examiner par un agent"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DossierComplet
+ts:DossierComplet rdf:type owl:Class ;
+                  owl:equivalentClass [ owl:intersectionOf ( ts:Dossier
+                                                             [ rdf:type owl:Restriction ;
+                                                               owl:onProperty ts:contientPiece ;
+                                                               owl:someValuesFrom ts:AttestationInscription
+                                                             ]
+                                                             [ rdf:type owl:Restriction ;
+                                                               owl:onProperty ts:contientPiece ;
+                                                               owl:someValuesFrom ts:JustificatifRessources
+                                                             ]
+                                                             [ rdf:type owl:Restriction ;
+                                                               owl:onProperty ts:contientPiece ;
+                                                               owl:someValuesFrom ts:TitreDeSejourEnCours
+                                                             ]
+                                                             [ rdf:type owl:Restriction ;
+                                                               owl:onProperty ts:contientPiece ;
+                                                               owl:someValuesFrom [ owl:intersectionOf ( ts:JustificatifDomicile
+                                                                                                         ts:PieceValide
+                                                                                                       ) ;
+                                                                                    rdf:type owl:Class
+                                                                                  ]
+                                                             ]
+                                                           ) ;
+                                        rdf:type owl:Class
+                                      ] ;
+                  rdfs:subClassOf ts:Dossier ;
+                  rdfs:comment "≡ Dossier contenant les 4 pièces requises, dont un justificatif de domicile valide."@fr ;
+                  rdfs:label "Dossier complet"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DossierDemandeurAlgerien
+ts:DossierDemandeurAlgerien rdf:type owl:Class ;
+                            owl:equivalentClass [ owl:intersectionOf ( ts:Dossier
+                                                                       [ rdf:type owl:Restriction ;
+                                                                         owl:onProperty ts:deposePar ;
+                                                                         owl:someValuesFrom [ rdf:type owl:Restriction ;
+                                                                                              owl:onProperty ts:aNationalite ;
+                                                                                              owl:someValuesFrom ts:NationaliteAlgerienne
+                                                                                            ]
+                                                                       ]
+                                                                     ) ;
+                                                  rdf:type owl:Class
+                                                ] ;
+                            rdfs:subClassOf ts:Dossier ;
+                            rdfs:comment "≡ Dossier ⊓ ∃deposePar.∃aNationalite.NationaliteAlgerienne. Placé sous Dossier seulement : le raisonneur déduit qu'il est inclus dans DossierAExaminer."@fr ;
+                            rdfs:label "Dossier d'un demandeur algérien"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DossierIncomplet
+ts:DossierIncomplet rdf:type owl:Class ;
+                    owl:equivalentClass [ owl:intersectionOf ( ts:Dossier
+                                                               [ rdf:type owl:Restriction ;
+                                                                 owl:onProperty ts:contientPiece ;
+                                                                 owl:someValuesFrom ts:PieceInvalide
+                                                               ]
+                                                             ) ;
+                                          rdf:type owl:Class
+                                        ] ;
+                    rdfs:subClassOf ts:Dossier ;
+                    rdfs:comment "≡ Dossier ⊓ ∃contientPiece.PieceInvalide"@fr ;
+                    rdfs:label "Dossier incomplet"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#DossierProposeAccord
+ts:DossierProposeAccord rdf:type owl:Class ;
+                        owl:equivalentClass [ owl:intersectionOf ( ts:DossierComplet
+                                                                   [ rdf:type owl:Restriction ;
+                                                                     owl:onProperty ts:deposePar ;
+                                                                     owl:someValuesFrom [ owl:intersectionOf ( ts:DemandeurEligible
+                                                                                                               ts:DemandeurRegimeGeneral
+                                                                                                             ) ;
+                                                                                          rdf:type owl:Class
+                                                                                        ]
+                                                                   ]
+                                                                 ) ;
+                                              rdf:type owl:Class
+                                            ] ;
+                        rdfs:subClassOf ts:Dossier ;
+                        rdfs:comment "≡ DossierComplet ⊓ ∃deposePar.(DemandeurEligible ⊓ DemandeurRegimeGeneral)"@fr ;
+                        rdfs:label "Dossier proposé à l'accord"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#EtablissementEnseignementSuperieur
+ts:EtablissementEnseignementSuperieur rdf:type owl:Class ;
+                                      rdfs:subClassOf owl:Thing ;
+                                      rdfs:comment "Université ou école."@fr ;
+                                      rdfs:label "Établissement d'enseignement supérieur"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#JustificatifDomicile
+ts:JustificatifDomicile rdf:type owl:Class ;
+                        rdfs:subClassOf ts:PieceJustificative ;
+                        rdfs:comment "Preuve d'adresse ; valide si elle date de moins de 6 mois."@fr ;
+                        rdfs:label "Justificatif de domicile"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#JustificatifRessources
+ts:JustificatifRessources rdf:type owl:Class ;
+                          rdfs:subClassOf ts:PieceJustificative ;
+                          rdfs:comment "Preuve des ressources mensuelles."@fr ;
+                          rdfs:label "Justificatif de ressources"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#Nationalite
+ts:Nationalite rdf:type owl:Class ;
+               rdfs:subClassOf owl:Thing ;
+               rdfs:comment "Nationalité du demandeur."@fr ;
+               rdfs:label "Nationalité"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#NationaliteAccordBilateral
+ts:NationaliteAccordBilateral rdf:type owl:Class ;
+                              rdfs:subClassOf ts:Nationalite ;
+                              owl:disjointWith ts:NationaliteDroitCommun ;
+                              rdfs:comment "Relève d'un accord bilatéral avec la France."@fr ;
+                              rdfs:label "Nationalité sous accord bilatéral"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#NationaliteAlgerienne
+ts:NationaliteAlgerienne rdf:type owl:Class ;
+                         rdfs:subClassOf ts:NationaliteAccordBilateral ;
+                         rdfs:comment "Accord franco-algérien du 27 décembre 1968."@fr ;
+                         rdfs:label "Nationalité algérienne"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#NationaliteDroitCommun
+ts:NationaliteDroitCommun rdf:type owl:Class ;
+                          rdfs:subClassOf ts:Nationalite ;
+                          rdfs:comment "Relève du régime général (CESEDA)."@fr ;
+                          rdfs:label "Nationalité de droit commun"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#Personne
+ts:Personne rdf:type owl:Class ;
+            rdfs:subClassOf owl:Thing ;
+            rdfs:comment "Toute personne physique."@fr ;
+            rdfs:label "Personne"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#PieceInvalide
+ts:PieceInvalide rdf:type owl:Class ;
+                 rdfs:subClassOf ts:PieceJustificative ;
+                 owl:disjointWith ts:PieceValide ;
+                 rdfs:comment "Pièce non conforme, par exemple périmée."@fr ;
+                 rdfs:label "Pièce invalide"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#PieceJustificative
+ts:PieceJustificative rdf:type owl:Class ;
+                      rdfs:subClassOf owl:Thing ;
+                      rdfs:comment "Document joint au dossier."@fr ;
+                      rdfs:label "Pièce justificative"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#PieceValide
+ts:PieceValide rdf:type owl:Class ;
+               rdfs:subClassOf ts:PieceJustificative ;
+               rdfs:comment "Pièce conforme (date et contenu)."@fr ;
+               rdfs:label "Pièce valide"@fr .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#TitreDeSejourEnCours
+ts:TitreDeSejourEnCours rdf:type owl:Class ;
+                        rdfs:subClassOf ts:PieceJustificative ;
+                        rdfs:comment "Copie du titre à renouveler."@fr ;
+                        rdfs:label "Titre de séjour en cours"@fr .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#algerienne
+ts:algerienne rdf:type owl:NamedIndividual ,
+                       ts:NationaliteAlgerienne .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#amina
+ts:amina rdf:type owl:NamedIndividual ,
+                  ts:Demandeur ;
+         ts:aNationalite ts:senegalaise ;
+         ts:estInscritDans ts:universite_evry ;
+         ts:ressourcesMensuelles 700.0 .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#bilal
+ts:bilal rdf:type owl:NamedIndividual ,
+                  ts:Demandeur ;
+         ts:aNationalite ts:marocaine ;
+         ts:estInscritDans ts:universite_evry ;
+         ts:ressourcesMensuelles 650.0 .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#chloe
+ts:chloe rdf:type owl:NamedIndividual ,
+                  ts:Demandeur ;
+         ts:aNationalite ts:libanaise ;
+         ts:estInscritDans ts:universite_evry .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#domicile_amina
+ts:domicile_amina rdf:type owl:NamedIndividual ,
+                           ts:JustificatifDomicile ,
+                           ts:PieceValide .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#domicile_bilal
+ts:domicile_bilal rdf:type owl:NamedIndividual ,
+                           ts:JustificatifDomicile ,
+                           ts:PieceInvalide .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#domicile_chloe
+ts:domicile_chloe rdf:type owl:NamedIndividual ,
+                           ts:JustificatifDomicile ,
+                           ts:PieceValide .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#domicile_giulia
+ts:domicile_giulia rdf:type owl:NamedIndividual ,
+                            ts:JustificatifDomicile ,
+                            ts:PieceValide .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#domicile_karim
+ts:domicile_karim rdf:type owl:NamedIndividual ,
+                           ts:JustificatifDomicile ,
+                           ts:PieceValide .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#dossier_amina
+ts:dossier_amina rdf:type owl:NamedIndividual ,
+                          ts:Dossier ;
+                 ts:contientPiece ts:domicile_amina ,
+                                  ts:inscription_amina ,
+                                  ts:ressources_amina ,
+                                  ts:titre_amina ;
+                 ts:deposePar ts:amina .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#dossier_bilal
+ts:dossier_bilal rdf:type owl:NamedIndividual ,
+                          ts:Dossier ;
+                 ts:contientPiece ts:domicile_bilal ,
+                                  ts:inscription_bilal ,
+                                  ts:ressources_bilal ,
+                                  ts:titre_bilal ;
+                 ts:deposePar ts:bilal .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#dossier_chloe
+ts:dossier_chloe rdf:type owl:NamedIndividual ,
+                          ts:Dossier ;
+                 ts:contientPiece ts:domicile_chloe ,
+                                  ts:inscription_chloe ,
+                                  ts:titre_chloe ;
+                 ts:deposePar ts:chloe .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#dossier_giulia
+ts:dossier_giulia rdf:type owl:NamedIndividual ,
+                           ts:Dossier ;
+                  ts:contientPiece ts:domicile_giulia ,
+                                   ts:inscription_giulia ,
+                                   ts:ressources_giulia ,
+                                   ts:titre_giulia ;
+                  ts:deposePar ts:giulia .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#dossier_karim
+ts:dossier_karim rdf:type owl:NamedIndividual ,
+                          ts:Dossier ;
+                 ts:contientPiece ts:domicile_karim ,
+                                  ts:inscription_karim ,
+                                  ts:ressources_karim ,
+                                  ts:titre_karim ;
+                 ts:deposePar ts:karim .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#giulia
+ts:giulia rdf:type owl:NamedIndividual ,
+                   ts:Demandeur ;
+          ts:aNationalite ts:italienne ;
+          ts:estInscritDans ts:universite_evry ;
+          ts:ressourcesMensuelles 700.0 .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#inscription_amina
+ts:inscription_amina rdf:type owl:NamedIndividual ,
+                              ts:AttestationInscription .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#inscription_bilal
+ts:inscription_bilal rdf:type owl:NamedIndividual ,
+                              ts:AttestationInscription .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#inscription_chloe
+ts:inscription_chloe rdf:type owl:NamedIndividual ,
+                              ts:AttestationInscription .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#inscription_giulia
+ts:inscription_giulia rdf:type owl:NamedIndividual ,
+                               ts:AttestationInscription .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#inscription_karim
+ts:inscription_karim rdf:type owl:NamedIndividual ,
+                              ts:AttestationInscription .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#italienne
+ts:italienne rdf:type owl:NamedIndividual ,
+                      ts:Nationalite .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#karim
+ts:karim rdf:type owl:NamedIndividual ,
+                  ts:Demandeur ;
+         ts:aNationalite ts:algerienne ;
+         ts:estInscritDans ts:universite_evry ;
+         ts:ressourcesMensuelles 700.0 .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#libanaise
+ts:libanaise rdf:type owl:NamedIndividual ,
+                      ts:NationaliteDroitCommun .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#marocaine
+ts:marocaine rdf:type owl:NamedIndividual ,
+                      ts:NationaliteDroitCommun .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#ressources_amina
+ts:ressources_amina rdf:type owl:NamedIndividual ,
+                             ts:JustificatifRessources .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#ressources_bilal
+ts:ressources_bilal rdf:type owl:NamedIndividual ,
+                             ts:JustificatifRessources .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#ressources_giulia
+ts:ressources_giulia rdf:type owl:NamedIndividual ,
+                              ts:JustificatifRessources .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#ressources_karim
+ts:ressources_karim rdf:type owl:NamedIndividual ,
+                             ts:JustificatifRessources .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#senegalaise
+ts:senegalaise rdf:type owl:NamedIndividual ,
+                        ts:NationaliteDroitCommun .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#titre_amina
+ts:titre_amina rdf:type owl:NamedIndividual ,
+                        ts:TitreDeSejourEnCours .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#titre_bilal
+ts:titre_bilal rdf:type owl:NamedIndividual ,
+                        ts:TitreDeSejourEnCours .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#titre_chloe
+ts:titre_chloe rdf:type owl:NamedIndividual ,
+                        ts:TitreDeSejourEnCours .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#titre_giulia
+ts:titre_giulia rdf:type owl:NamedIndividual ,
+                         ts:TitreDeSejourEnCours .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#titre_karim
+ts:titre_karim rdf:type owl:NamedIndividual ,
+                        ts:TitreDeSejourEnCours .
+
+
+###  http://ece.fr/krr/g3/titres-sejour.owl#universite_evry
+ts:universite_evry rdf:type owl:NamedIndividual ,
+                            ts:EtablissementEnseignementSuperieur .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( ts:AttestationInscription
+                ts:JustificatifDomicile
+                ts:JustificatifRessources
+                ts:TitreDeSejourEnCours
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( ts:Dossier
+                ts:EtablissementEnseignementSuperieur
+                ts:Nationalite
+                ts:Personne
+                ts:PieceJustificative
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
