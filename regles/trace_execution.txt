@@ -1,0 +1,136 @@
+======================================================================
+TRACE DU CHAÎNAGE AVANT — chaque fait déduit et la règle utilisée
+======================================================================
+statut_etudiant(amina)                     <- R1 : fournie(amina, attestation_inscription)
+statut_etudiant(bilal)                     <- R1 : fournie(bilal, attestation_inscription)
+statut_etudiant(chloe)                     <- R1 : fournie(chloe, attestation_inscription)
+statut_etudiant(david)                     <- R1 : fournie(david, attestation_inscription)
+statut_etudiant(emma)                      <- R1 : fournie(emma, attestation_inscription)
+statut_etudiant(farid)                     <- R1 : fournie(farid, attestation_inscription)
+statut_etudiant(giulia)                    <- R1 : fournie(giulia, attestation_inscription)
+statut_etudiant(karim)                     <- R1 : fournie(karim, attestation_inscription)
+ressources_remplie(amina)                  <- R2 : fournie(amina, justif_ressources), montant_suffisant(amina)
+ressources_remplie(bilal)                  <- R2 : fournie(bilal, justif_ressources), montant_suffisant(bilal)
+ressources_remplie(david)                  <- R2 : fournie(david, justif_ressources), montant_suffisant(david)
+ressources_remplie(farid)                  <- R2 : fournie(farid, justif_ressources), montant_suffisant(farid)
+ressources_remplie(giulia)                 <- R2 : fournie(giulia, justif_ressources), montant_suffisant(giulia)
+ressources_remplie(karim)                  <- R2 : fournie(karim, justif_ressources), montant_suffisant(karim)
+ressources_non_remplie(emma)               <- R3 : fournie(emma, justif_ressources), montant_insuffisant(emma)
+ressources_non_verifiable(chloe)           <- R4 : manquante(chloe, justif_ressources)
+eligible(amina)                            <- R5 : statut_etudiant(amina), ressources_remplie(amina)
+eligible(bilal)                            <- R5 : statut_etudiant(bilal), ressources_remplie(bilal)
+eligible(david)                            <- R5 : statut_etudiant(david), ressources_remplie(david)
+eligible(farid)                            <- R5 : statut_etudiant(farid), ressources_remplie(farid)
+eligible(giulia)                           <- R5 : statut_etudiant(giulia), ressources_remplie(giulia)
+eligible(karim)                            <- R5 : statut_etudiant(karim), ressources_remplie(karim)
+invalide(bilal, justif_domicile)           <- R6 : fournie(bilal, justif_domicile), domicile_perime(bilal)
+incomplet(chloe)                           <- R7 : piece_requise(justif_ressources), manquante(chloe, justif_ressources)
+incomplet(bilal)                           <- R8 : piece_requise(justif_domicile), invalide(bilal, justif_domicile)
+recommande_pieces(bilal)                   <- R9 : incomplet(bilal)
+recommande_pieces(chloe)                   <- R9 : incomplet(chloe)
+complet(amina)                             <- R10 : fournie(amina, titre_en_cours), fournie(amina, attestation_inscription), fournie(amina, justif_ressources), fournie(amina, justif_domicile), domicile_recent(amina)
+complet(david)                             <- R10 : fournie(david, titre_en_cours), fournie(david, attestation_inscription), fournie(david, justif_ressources), fournie(david, justif_domicile), domicile_recent(david)
+complet(emma)                              <- R10 : fournie(emma, titre_en_cours), fournie(emma, attestation_inscription), fournie(emma, justif_ressources), fournie(emma, justif_domicile), domicile_recent(emma)
+complet(farid)                             <- R10 : fournie(farid, titre_en_cours), fournie(farid, attestation_inscription), fournie(farid, justif_ressources), fournie(farid, justif_domicile), domicile_recent(farid)
+complet(giulia)                            <- R10 : fournie(giulia, titre_en_cours), fournie(giulia, attestation_inscription), fournie(giulia, justif_ressources), fournie(giulia, justif_domicile), domicile_recent(giulia)
+complet(karim)                             <- R10 : fournie(karim, titre_en_cours), fournie(karim, attestation_inscription), fournie(karim, justif_ressources), fournie(karim, justif_domicile), domicile_recent(karim)
+dans_les_delais(amina)                     <- R11 : renouvellement(amina), depot_entre_4_et_2_mois(amina)
+dans_les_delais(bilal)                     <- R11 : renouvellement(bilal), depot_entre_4_et_2_mois(bilal)
+dans_les_delais(chloe)                     <- R11 : renouvellement(chloe), depot_entre_4_et_2_mois(chloe)
+dans_les_delais(emma)                      <- R11 : renouvellement(emma), depot_entre_4_et_2_mois(emma)
+dans_les_delais(giulia)                    <- R11 : renouvellement(giulia), depot_entre_4_et_2_mois(giulia)
+dans_les_delais(karim)                     <- R11 : renouvellement(karim), depot_entre_4_et_2_mois(karim)
+hors_delai(david)                          <- R12 : renouvellement(david), depot_moins_de_2_mois(david)
+regime_general(amina)                      <- R13 : nationalite(amina, senegalaise), droit_commun(senegalaise)
+regime_general(bilal)                      <- R13 : nationalite(bilal, marocaine), droit_commun(marocaine)
+regime_general(chloe)                      <- R13 : nationalite(chloe, libanaise), droit_commun(libanaise)
+regime_general(david)                      <- R13 : nationalite(david, tunisienne), droit_commun(tunisienne)
+regime_general(emma)                       <- R13 : nationalite(emma, senegalaise), droit_commun(senegalaise)
+regime_general(farid)                      <- R13 : nationalite(farid, marocaine), droit_commun(marocaine)
+regime_particulier(karim)                  <- R14 : nationalite(karim, algerienne), accord_bilateral(algerienne)
+recevable(amina)                           <- R15 : eligible(amina), complet(amina), dans_les_delais(amina), regime_general(amina)
+propose_accord(amina)                      <- R16 : recevable(amina)
+examen_agent(karim)                        <- R17 : regime_particulier(karim)
+examen_agent(chloe)                        <- R18 : ressources_non_verifiable(chloe)
+examen_agent(david)                        <- R19 : hors_delai(david)
+examen_agent(emma)                         <- R20 : ressources_non_remplie(emma)
+depot_anticipe(farid)                      <- R21 : renouvellement(farid), depot_plus_de_4_mois(farid)
+examen_agent(farid)                        <- R22 : depot_anticipe(farid)
+examen_agent(giulia)                       <- R23 : nationalite(giulia, italienne), nationalite_non_repertoriee(italienne)
+
+======================================================================
+RECOMMANDATIONS PAR DOSSIER
+======================================================================
+amina    -> propose_accord
+bilal    -> recommande_pieces
+chloe    -> recommande_pieces, examen_agent
+david    -> examen_agent
+karim    -> examen_agent
+emma     -> examen_agent
+farid    -> examen_agent
+giulia   -> examen_agent
+
+======================================================================
+POURQUOI ? (question 5) — explication des recommandations
+======================================================================
+
+propose_accord(amina)   [R16]
+    recevable(amina)   [R15]
+        eligible(amina)   [R5]
+            statut_etudiant(amina)   [R1]
+                fournie(amina, attestation_inscription)   [fait de base]
+            ressources_remplie(amina)   [R2]
+                fournie(amina, justif_ressources)   [fait de base]
+                montant_suffisant(amina)   [fait de base]
+        complet(amina)   [R10]
+            fournie(amina, titre_en_cours)   [fait de base]
+            fournie(amina, attestation_inscription)   [fait de base]
+            fournie(amina, justif_ressources)   [fait de base]
+            fournie(amina, justif_domicile)   [fait de base]
+            domicile_recent(amina)   [fait de base]
+        dans_les_delais(amina)   [R11]
+            renouvellement(amina)   [fait de base]
+            depot_entre_4_et_2_mois(amina)   [fait de base]
+        regime_general(amina)   [R13]
+            nationalite(amina, senegalaise)   [fait de base]
+            droit_commun(senegalaise)   [fait de base]
+
+recommande_pieces(bilal)   [R9]
+    incomplet(bilal)   [R8]
+        piece_requise(justif_domicile)   [fait de base]
+        invalide(bilal, justif_domicile)   [R6]
+            fournie(bilal, justif_domicile)   [fait de base]
+            domicile_perime(bilal)   [fait de base]
+
+recommande_pieces(chloe)   [R9]
+    incomplet(chloe)   [R7]
+        piece_requise(justif_ressources)   [fait de base]
+        manquante(chloe, justif_ressources)   [fait de base]
+
+examen_agent(chloe)   [R18]
+    ressources_non_verifiable(chloe)   [R4]
+        manquante(chloe, justif_ressources)   [fait de base]
+
+examen_agent(david)   [R19]
+    hors_delai(david)   [R12]
+        renouvellement(david)   [fait de base]
+        depot_moins_de_2_mois(david)   [fait de base]
+
+examen_agent(karim)   [R17]
+    regime_particulier(karim)   [R14]
+        nationalite(karim, algerienne)   [fait de base]
+        accord_bilateral(algerienne)   [fait de base]
+
+examen_agent(emma)   [R20]
+    ressources_non_remplie(emma)   [R3]
+        fournie(emma, justif_ressources)   [fait de base]
+        montant_insuffisant(emma)   [fait de base]
+
+examen_agent(farid)   [R22]
+    depot_anticipe(farid)   [R21]
+        renouvellement(farid)   [fait de base]
+        depot_plus_de_4_mois(farid)   [fait de base]
+
+examen_agent(giulia)   [R23]
+    nationalite(giulia, italienne)   [fait de base]
+    nationalite_non_repertoriee(italienne)   [fait de base]
